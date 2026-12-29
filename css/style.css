@@ -125,3 +125,15 @@ html.cb{--yes:#1f6fb8;--no:#b85e00}html.cb .vb i{background:#4aa0ee}html.cb .vb 
 @media(max-width:720px) and (orientation:portrait){#dlg #bLog,#dlg #bAuto{top:-46px;background:var(--dlg);box-shadow:0 4px 16px rgba(8,14,34,.3)}#dlg #bAuto[aria-pressed=true]{background:var(--navy)}#dlg #bLog{right:0}#dlg #bAuto{right:70px}.who{padding-right:0}
 html[lang=en] #meters .m div{flex-direction:column;gap:0;align-items:flex-start}html[lang=en] #meters .m span{font-size:11px;white-space:nowrap}html[lang=en] #goal{grid-column:1/-1}html[lang=en] #tools{grid-row:3}html[lang=en] #map{top:186px}html[lang=en] #news{top:186px}}
 html,body{overscroll-behavior:none}.a2h{font-size:13.5px!important;opacity:.8!important;margin-top:10px;max-width:34em}
+
+/* 選主角 */
+.whos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+[data-ui] .whos .pick{padding:0 6px 10px;min-height:0;align-items:center;text-align:center;overflow:hidden;background:radial-gradient(70% 46% at 50% 40%,rgba(224,183,80,.2),transparent 75%)}
+.whos .pick>img{height:min(46vh,400px);width:auto;max-width:100%;object-fit:contain;transition:transform .25s;filter:drop-shadow(0 10px 12px rgba(0,0,0,.4))}
+.whos .pick:hover>img,.whos .pick:focus-visible>img{transform:scale(1.035)}
+.whos .nm{display:flex;align-items:center;gap:10px;margin-top:8px}.whos .nm img,.hseg img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);display:block}
+.hseg{display:flex;gap:10px}[data-ui] .hseg button{padding:3px;min-width:0;min-height:0;border:0;border-image:none;background:none;border-radius:50%;opacity:.55;box-shadow:none}[data-ui] .hseg button:hover,[data-ui] .hseg .on{opacity:1}[data-ui] .hseg .on{box-shadow:0 0 0 2.5px var(--gold)}
+.real b{margin-right:.6em}
+@media(max-height:520px){.whos{gap:8px;margin-top:6px}.whos .pick>img{height:44vh}.whos .nm{margin-top:4px;gap:6px}.whos .nm img{width:32px;height:32px}}
+@media(max-width:720px) and (orientation:portrait){.whos{grid-template-columns:repeat(2,1fr)}.whos .pick>img{height:30vh}}
+@media(prefers-reduced-motion:reduce){.whos .pick>img{transition:none}}

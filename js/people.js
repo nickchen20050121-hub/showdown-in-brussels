@@ -13,7 +13,7 @@ window.EUPeople = function (T, opt) {
   const C = c => { const k = new T.Color(c).convertSRGBToLinear(), l = k.r * .3 + k.g * .59 + k.b * .11; return k.lerp(new T.Color(l, l, l), .3); };
   const GL = { body: `float ll = dot(diffuseColor.rgb, vec3(.299,.587,.114)); float rd = (diffuseColor.r - diffuseColor.b) / (ll + .004);
       float sk = smoothstep(.6, .85, rd) * smoothstep(.05, .1, ll) * smoothstep(.3, .38, diffuseColor.g / (diffuseColor.r + .0001)) * uK.w;
-      float mk = uT.w * (1. - sk) * (1. - smoothstep(uL * 3.5 + .012, uL * 5. + .03, ll)) * (1. - smoothstep(1.4, 2., rd) * step(.02, ll)) * smoothstep(.06, .12, vRY);
+      float mk = uT.w * (1. - sk) * (1. - smoothstep(uL * 3.5 + .012, uL * 5. + .03, ll)) * (1. - smoothstep(1.4, 2., rd) * step(.02, ll)) * smoothstep(uE.x, uE.x + .05, vRY);
       diffuseColor.rgb = mix(diffuseColor.rgb, uT.rgb * .5 * clamp(ll / uL, .35, 2.4), mk); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uK.rgb, sk);`,
     head: `float ll = dot(diffuseColor.rgb, vec3(.299,.587,.114)); float hm = uT.w * (1. - smoothstep(.09, .2, ll)) * smoothstep(uL - .035, uL + .005, vRY); hm *= 1. - (1. - smoothstep(.05, .064, abs(vR.x))) * (1. - smoothstep(uE.x + .026, uE.x + .036, vR.y)) * smoothstep(uE.y - .045, uE.y - .025, vR.z); diffuseColor.rgb = mix(diffuseColor.rgb * uK.rgb, uT.rgb * (.5 + ll * 9.), hm);
       if (uB.w > 0.) { float X = abs(vR.x), Y = vR.y - uM; float top = .004 + max(0., X - .03) * .8 + smoothstep(.03, .0, X) * .013; float bm = (1. - smoothstep(top - .005, top + .005, Y)) * smoothstep(-.075, -.05, Y) * smoothstep(-.02, .015, vR.z + (Y + .04) * .3); bm *= 1. - (1. - smoothstep(.8, 1.15, length(vec2(X / .027, (Y + .001) / .0095)))); bm *= .8 + .2 * fract(sin(dot(floor(vUv * 700.), vec2(12.9, 78.2))) * 43758.5); diffuseColor.rgb = mix(diffuseColor.rgb, uB.rgb * (.5 + ll * 1.6), bm * .5); }`,
@@ -28,7 +28,7 @@ window.EUPeople = function (T, opt) {
   let skin = true;
   function mat(kind, av, col, L, K, on, beard) {
     const k = [kind, av, col, L, K, skin, beard].join(); if (mats[k]) return mats[k]; let m; K = K || [1, 1, 1];
-    if (kind === 'body') m = tint(new T.MeshStandardMaterial({ map: tex(av + '_body', 1), normalMap: opt.touch ? null : tex(av + '_nrm'), roughness: .82, envMapIntensity: .5, skinning: skin }), kind, col, meta.av[av].lum, K, on);
+    if (kind === 'body') m = tint(new T.MeshStandardMaterial({ map: tex(av + '_body', 1), normalMap: opt.touch ? null : tex(av + '_nrm'), roughness: .82, envMapIntensity: .5, skinning: skin }), kind, col, meta.av[av].lum, K, on, undefined, 0, new T.Vector2(av === 'f3' ? .375 : .06, 0)); // f3 是裙裝，小腿不染色
     else if (kind === 'head') m = tint(new T.MeshStandardMaterial({ map: tex(av + '_head', 1), roughness: .68, envMapIntensity: .28, skinning: skin }), kind, col, L, K, 0, beard, beard === undefined ? 0 : mouthY(av), eyeP(av));
     else m = tint(new T.MeshStandardMaterial({ map: tex(av + '_hair', 1), roughness: .8, envMapIntensity: .2, skinning: skin, alphaTest: opt.touch ? .4 : .3, alphaToCoverage: !opt.touch, side: T.DoubleSide }), kind, col, 0, K);
     return mats[k] = m;
