@@ -1,0 +1,76 @@
+window.EUPeople = function (T, opt) {
+  const api = { ready: false }, dir = 'models/', TAU = Math.PI * 2, geo = {}, mats = {}, V = opt.v || ''; let meta, buf;
+  const view = (A, a) => new A(buf, a[0], a[1]);
+  function part(av, k) {
+    const id = av + k; if (geo[id] !== undefined) return geo[id]; const d = meta.av[av].parts[k]; if (!d) return geo[id] = null;
+    const g = new T.BufferGeometry(), p = view(Int16Array, d.p), f = new Float32Array(p.length); for (let i = 0; i < p.length; i++) f[i] = p[i] / 8000;
+    const uv = view(Int16Array, d.u), uf = new Float32Array(uv.length); for (let i = 0; i < uv.length; i++) uf[i] = uv[i] / 16384;
+    g.setAttribute('position', new T.BufferAttribute(f, 3)); g.setAttribute('uv', new T.BufferAttribute(uf, 2)); g.setAttribute('skinIndex', new T.BufferAttribute(view(Uint8Array, d.si), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(view(Uint8Array, d.sw), 4, true));
+    const n4 = view(Int8Array, d.n), nf = new Float32Array(n4.length / 4 * 3); for (let i = 0; i < nf.length / 3; i++) for (let j = 0; j < 3; j++) nf[i * 3 + j] = n4[i * 4 + j] / 127; g.setAttribute('normal', new T.BufferAttribute(nf, 3));
+    g.setIndex(new T.BufferAttribute(view(Uint16Array, d.ix), 1)); g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.3); return geo[id] = g;
+  }
+  const TL = new T.TextureLoader(), texs = {}; const tex = (n, srgb) => texs[n] || (texs[n] = (() => { const t = TL.load(dir + n + '.webp' + V); if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; })());
+  const C = c => { const k = new T.Color(c).convertSRGBToLinear(), l = k.r * .3 + k.g * .59 + k.b * .11; return k.lerp(new T.Color(l, l, l), .3); };
+  const GL = { body: `float ll = dot(diffuseColor.rgb, vec3(.299,.587,.114)); float rd = (diffuseColor.r - diffuseColor.b) / (ll + .004);
+      float sk = smoothstep(.6, .85, rd) * smoothstep(.05, .1, ll) * smoothstep(.3, .38, diffuseColor.g / (diffuseColor.r + .0001)) * uK.w;
+      float mk = uT.w * (1. - sk) * (1. - smoothstep(uL * 3.5 + .012, uL * 5. + .03, ll)) * (1. - smoothstep(1.4, 2., rd) * step(.02, ll)) * smoothstep(.06, .12, vRY);
+      diffuseColor.rgb = mix(diffuseColor.rgb, uT.rgb * .5 * clamp(ll / uL, .35, 2.4), mk); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uK.rgb, sk);`,
+    head: `float ll = dot(diffuseColor.rgb, vec3(.299,.587,.114)); float hm = uT.w * (1. - smoothstep(.09, .2, ll)) * smoothstep(uL - .035, uL + .005, vRY); hm *= 1. - (1. - smoothstep(.05, .064, abs(vR.x))) * (1. - smoothstep(uE.x + .026, uE.x + .036, vR.y)) * smoothstep(uE.y - .045, uE.y - .025, vR.z); diffuseColor.rgb = mix(diffuseColor.rgb * uK.rgb, uT.rgb * (.5 + ll * 9.), hm);
+      if (uB.w > 0.) { float X = abs(vR.x), Y = vR.y - uM; float top = .004 + max(0., X - .03) * .8 + smoothstep(.03, .0, X) * .013; float bm = (1. - smoothstep(top - .005, top + .005, Y)) * smoothstep(-.075, -.05, Y) * smoothstep(-.02, .015, vR.z + (Y + .04) * .3); bm *= 1. - (1. - smoothstep(.8, 1.15, length(vec2(X / .027, (Y + .001) / .0095)))); bm *= .8 + .2 * fract(sin(dot(floor(vUv * 700.), vec2(12.9, 78.2))) * 43758.5); diffuseColor.rgb = mix(diffuseColor.rgb, uB.rgb * (.5 + ll * 1.6), bm * .5); }`,
+    hair: `float ll = dot(diffuseColor.rgb, vec3(.299,.587,.114)); float hm = uT.w * (1. - smoothstep(.12, .3, ll)); diffuseColor.rgb = mix(diffuseColor.rgb, uT.rgb * (.5 + ll * 9.), hm);` };
+  function tint(m, kind, col, lum, K, on, beard, my, eye) {
+    const c = col === undefined ? null : C(col), u = { uT: { value: c ? new T.Vector4(c.r, c.g, c.b, 1) : new T.Vector4() }, uL: { value: lum }, uB: { value: beard === undefined ? new T.Vector4() : new T.Vector4(C(beard).r, C(beard).g, C(beard).b, 1) }, uM: { value: my || 0 }, uE: { value: eye || new T.Vector2() }, uK: { value: new T.Vector4(K[0], K[1], K[2], on ? 1 : 0) } };
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vR;' + (m.skinning ? '' : '\nattribute vec3 rY;')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = ' + (m.skinning ? 'position' : 'rY') + ';');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uT; uniform vec4 uK; uniform vec4 uB; uniform float uL; uniform float uM; uniform vec2 uE; varying vec3 vR;\n#define vRY vR.y\n').replace('#include <map_fragment>', '#include <map_fragment>\n' + GL[kind]); };
+    m.customProgramCacheKey = () => 'eu' + kind + m.skinning; return m;
+  }
+  let skin = true;
+  function mat(kind, av, col, L, K, on, beard) {
+    const k = [kind, av, col, L, K, skin, beard].join(); if (mats[k]) return mats[k]; let m; K = K || [1, 1, 1];
+    if (kind === 'body') m = tint(new T.MeshStandardMaterial({ map: tex(av + '_body', 1), normalMap: opt.touch ? null : tex(av + '_nrm'), roughness: .82, envMapIntensity: .5, skinning: skin }), kind, col, meta.av[av].lum, K, on);
+    else if (kind === 'head') m = tint(new T.MeshStandardMaterial({ map: tex(av + '_head', 1), roughness: .68, envMapIntensity: .28, skinning: skin }), kind, col, L, K, 0, beard, beard === undefined ? 0 : mouthY(av), eyeP(av));
+    else m = tint(new T.MeshStandardMaterial({ map: tex(av + '_hair', 1), roughness: .8, envMapIntensity: .2, skinning: skin, alphaTest: opt.touch ? .4 : .3, alphaToCoverage: !opt.touch, side: T.DoubleSide }), kind, col, 0, K);
+    return mats[k] = m;
+  }
+  const mouthY = av => { inverses(av); const y = n => inv[av + 'w'][FI[n]].elements[13]; const k = Object.keys(FI), up = k.find(n => /UpperLip/.test(n)), lo = k.find(n => /BottomLip|LowerLip/.test(n)); return up && lo ? (y(up) + y(lo)) / 2 : y('Bip01_MJaw'); };
+  const eyeP = av => { inverses(av); const e = inv[av + 'w'][FI.Bip01_LEyeBlinkTop].elements; return new T.Vector2(e[13], e[14]); };
+  const M4 = T.Matrix4, one = new T.Vector3(1, 1, 1); let NB, par, face, FI = {};
+  const inv = {}; function inverses(av) { if (inv[av]) return inv[av]; const r = meta.av[av].rest, w = [], out = []; for (let i = 0; i < NB; i++) { const m = new M4().compose(new T.Vector3(...r.slice(i * 7, i * 7 + 3)), new T.Quaternion(...r.slice(i * 7 + 3, i * 7 + 7)), one); w[i] = par[i] < 0 ? m : new M4().multiplyMatrices(w[par[i]], m); out[i] = w[i].clone().invert(); } inv[av + 'w'] = w; return inv[av] = out; }
+  api.make = o => {
+    const b = o.b, h = o.h || o.b, g = new T.Group(), bones = [], R = [], rb = meta.av[b].rest, rh = meta.av[h].rest;
+    for (let i = 0; i < NB; i++) { const r = face[i] ? rh : rb, q = new T.Bone(); q.matrixAutoUpdate = false; bones.push(q); R.push({ p: new T.Vector3(r[i * 7], r[i * 7 + 1], r[i * 7 + 2]), q: new T.Quaternion(r[i * 7 + 3], r[i * 7 + 4], r[i * 7 + 5], r[i * 7 + 6]) }); }
+    const sk = [new T.Skeleton(bones, inverses(b)), new T.Skeleton(bones, inverses(h))], raw = sk.map(s => s.update.bind(s)); let dirty = true; sk.forEach((s, i) => { let mine = true; s.update = () => { if (s.dirty !== false) { s.dirty = false; raw[i](); } }; });
+    const add = (gm, m, s, sh) => { if (!gm) return; const q = new T.SkinnedMesh(gm, m); q.bindMode = 'detached'; q.bind(s, new M4()); q.castShadow = sh; q.receiveShadow = false; q.frustumCulled = true; g.add(q); return q; };
+    const K = o.skin || [1, 1, 1], hs = meta.av[h].skin, bs = meta.av[b].hand, same = h === b && !o.skin; add(part(b, 'body'), mat('body', b, o.suit, 0, hs.map((v, i) => +Math.min(2.6, v * K[i] / bs[i]).toFixed(3)), !same), sk[0], true); add(part(h, 'head'), mat('head', h, o.hair, h[0] === 'f' ? 1.63 : 1.7, K, 0, o.beard), sk[1], true); add(part(h, 'hair'), part(h, 'hair') && mat('hair', h, o.hair), sk[1], false); if (o.glasses !== 0 && (o.glasses || h === 'f2')) glass(h);
+    function glass() { const w = inv[h + 'w'][FI.Bip01_Head], E = ['L', 'R'].map(k => new T.Vector3().setFromMatrixPosition(inv[h + 'w'][FI['Bip01_' + k + 'EyeBlinkTop']])), Z = Math.max(E[0].z, E[1].z) + .014, y = E[0].y - .006, P = [], I = [], seg = (a, c) => { const o0 = P.length / 3, r = .0011, d = new T.Vector3().subVectors(c, a).normalize(), u = new T.Vector3(0, 1, 0).cross(d); if (u.lengthSq() < .01) u.set(1, 0, 0); u.normalize().multiplyScalar(r); const v = d.clone().cross(u).normalize().multiplyScalar(r); for (const p of [a, c]) for (const [i, j] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) P.push(p.x + u.x * i + v.x * j, p.y + u.y * i + v.y * j, p.z + u.z * i + v.z * j); for (let i = 0; i < 4; i++) { const a0 = o0 + i, b0 = o0 + (i + 1) % 4; I.push(a0, b0, a0 + 4, b0, b0 + 4, a0 + 4); } };
+      E.forEach(e => { const s = Math.sign(e.x), cx = e.x * 1.02, pt = i => { const a = i / 18 * TAU, c = Math.cos(a), q = Math.sin(a); return new T.Vector3(cx + Math.sign(c) * Math.pow(Math.abs(c), .75) * .0245, y + Math.sign(q) * Math.pow(Math.abs(q), .75) * .0165, Z - Math.pow(Math.abs(cx + c * .0245), 2) * 3.2); }; for (let i = 0; i < 18; i++) seg(pt(i), pt(i + 1)); const c0 = new T.Vector3(cx + s * .0245, y + .006, Z - Math.pow(Math.abs(cx) + .0245, 2) * 3.2); seg(c0, new T.Vector3(s * .077, y + .006, Z - .032)); seg(new T.Vector3(s * .077, y + .006, Z - .032), new T.Vector3(s * .079, y + .004, Z - .105)); });
+      const xi = Math.abs(E[0].x) * 1.02 - .0245; seg(new T.Vector3(-xi, y + .004, Z - .001), new T.Vector3(xi, y + .004, Z - .001)); const gm = new T.BufferGeometry(); gm.setAttribute('position', new T.Float32BufferAttribute(P, 3)); gm.setIndex(I); const n = P.length / 3, si = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = FI.Bip01_Head; sw[i * 4] = 1; } gm.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); gm.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); gm.computeVertexNormals(); add(gm, mats.glass || (mats.glass = new T.MeshStandardMaterial({ color: 0x15171c, roughness: .35, metalness: .4, skinning: true, side: T.DoubleSide })), sk[1], false); }
+    const pos = bones.map((_, i) => R[i].p.clone()), rot = bones.map((_, i) => R[i].q.clone()), hip = rb[1], tq = new T.Quaternion(), fem = b[0] === 'f';
+    const mix = (id, t, w) => { const c = meta.clips[id]; if (!c || w <= .001) return; if (!c.Q) { c.Q = view(Int16Array, c.q); c.P = view(Int16Array, c.p); }
+      const n = c.n, f = ((t / c.dur) % 1 + 1) % 1 * n, a = Math.floor(f) % n, e = (a + 1) % n, k = f - Math.floor(f), B = c.b.length, S = 1 / 32767; // 頭尾接合：最後 15% 混回開頭
+      const m = Math.max(2, Math.floor(n * .15)), z = c.loop ? 0 : Math.max(0, f - (n - m)) / m, a2 = 0;
+      for (let j = 0; j < B; j++) { const i = c.b[j], A = (a * B + j) * 4, E = (e * B + j) * 4, Q = c.Q; let x = Q[A], y = Q[A + 1], u = Q[A + 2], v = Q[A + 3]; const s = x * Q[E] + y * Q[E + 1] + u * Q[E + 2] + v * Q[E + 3] < 0 ? -1 : 1; x += (Q[E] * s - x) * k; y += (Q[E + 1] * s - y) * k; u += (Q[E + 2] * s - u) * k; v += (Q[E + 3] * s - v) * k; if (z > 0) { const O = j * 4, s2 = x * Q[O] + y * Q[O + 1] + u * Q[O + 2] + v * Q[O + 3] < 0 ? -1 : 1; x += (Q[O] * s2 - x) * z; y += (Q[O + 1] * s2 - y) * z; u += (Q[O + 2] * s2 - u) * z; v += (Q[O + 3] * s2 - v) * z; } tq.set(x * S, y * S, u * S, v * S).normalize(); w >= .999 ? rot[i].copy(tq) : rot[i].slerp(tq, w); }
+      const y = (c.P[a * 3 + 1] * (1 - k) + c.P[e * 3 + 1] * k) / 8000, y0 = meta.av[fem ? 'f1' : 'm1'].rest[1]; const Y = hip * y / y0; pos[0].y = w >= .999 ? Y : pos[0].y + (Y - pos[0].y) * w; };
+    const lm = new M4(), H = FI.Bip01_Head, ax = new T.Vector3(0, 0, 1), jq = new T.Quaternion();
+    const pose = (t, s) => {
+      const p = fem ? 'f' : 'm'; if (s.sit) mix(p + 'sit', t, 1); else { mix(p + 'idle', t, 1); mix(p + 'talk', t, s.talk || 0); mix(s.run > .5 ? 'run' : p + 'walk', s.step || 0, s.walk || 0); }
+      for (const [i, d] of [[FI.Bip01_LEyeBlinkTop, 1], [FI.Bip01_REyeBlinkTop, 1]]) if (i !== undefined) { pos[i].copy(R[i].p); pos[i].x -= .0115 * (s.blink || 0); }
+      const J = FI.Bip01_MJaw; if (J !== undefined) rot[J].copy(R[J].q).multiply(jq.setFromAxisAngle(ax, -(s.jaw || 0) * .16));
+      for (let i = 0; i < NB; i++) { lm.compose(pos[i], rot[i], one); par[i] < 0 ? bones[i].matrixWorld.copy(lm) : bones[i].matrixWorld.multiplyMatrices(bones[par[i]].matrixWorld, lm); if (i === H && s.hy) { const e = bones[i].matrixWorld, x = e.elements[12], y = e.elements[13], z = e.elements[14]; e.setPosition(0, 0, 0); e.premultiply(lm.makeRotationY(s.hy)); e.setPosition(x, y, z); } }
+      sk.forEach(q => q.dirty = true);
+    };
+    pose(Math.random() * 9, {}); g.scale.setScalar(o.s || 1); return { g, pose, bones, fem, sk, top: meta.av[h].parts.head.y[1] * (o.s || 1) };
+  };
+  api.bake = (o, pose, cell) => {
+    skin = false; const P = api.make(o); skin = true; pose(P); const out = [], v = new T.Vector3(), n = new T.Vector3(), a = new T.Vector3(), M = new M4();
+    P.g.children.forEach(q => { if (!q.isSkinnedMesh) return; const G = q.geometry, p = G.attributes.position, N = G.attributes.normal, U = G.attributes.uv, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, B = q.skeleton.boneInverses, W = []; const map = new Map(), re = new Uint16Array(p.count), pos = [], nor = [], uv = [], ry = [];
+      for (let i = 0; i < p.count; i++) { v.set(0, 0, 0); n.set(0, 0, 0); for (let j = 0; j < 4; j++) { const w = sw.array[i * 4 + j] / (sw.normalized ? 255 : 1); if (!w) continue; const b = si.array[i * 4 + j]; M.copy(W[b] || (W[b] = new M4().multiplyMatrices(P.bones[b].matrixWorld, B[b]))); v.addScaledVector(a.fromBufferAttribute(p, i).applyMatrix4(M), w); n.addScaledVector(a.fromBufferAttribute(N, i).transformDirection(M), w); }
+        const c = cell * (q.material.alphaTest ? .4 : 1), f = v.y > 1.02 ? c * .55 : c, k = U ? [Math.round(v.x / f), Math.round(v.y / f), Math.round(v.z / f), Math.round(U.getX(i) * 14), Math.round(U.getY(i) * 14)].join() : i; let t = map.get(k); if (t === undefined) { t = pos.length / 3; map.set(k, t); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); U && uv.push(U.getX(i), U.getY(i)); ry.push(p.getX(i), p.getY(i), p.getZ(i)); } re[i] = t; }
+      const I = G.index.array, ix = []; for (let i = 0; i < I.length; i += 3) { const x = re[I[i]], y = re[I[i + 1]], z = re[I[i + 2]]; if (x !== y && y !== z && x !== z) ix.push(x, y, z); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); if (U) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('rY', new T.Float32BufferAttribute(ry, 3)); g.setIndex(ix); let m = q.material; if (!U) { m = mats.glassS || (mats.glassS = new T.MeshStandardMaterial({ color: 0x15171c, roughness: .35, metalness: .4, side: T.DoubleSide })); } out.push([g, m]); });
+    return out;
+  };
+  api.load = () => Promise.all([fetch(dir + 'people.json' + V).then(r => r.ok ? r.json() : Promise.reject()), fetch(dir + 'people.bin' + V).then(r => r.ok ? r.arrayBuffer() : Promise.reject())]).then(([j, b]) => { meta = j; buf = b; NB = j.bones.length; par = j.parent; const h = j.bones.indexOf('Bip01_Head'); face = par.map((p, i) => { let q = p; while (q >= 0) { if (q === h) return true; q = par[q]; } return i === h; }); j.bones.forEach((n, i) => FI[n] = i); ['mwalk', 'fwalk', 'run'].forEach(k => j.clips[k].loop = 1); api.ready = true; api.meta = j; api.FI = FI; });
+  return api;
+};

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html data-ui="a" lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>決戰布魯塞爾</title>
+<meta name="claude:search" content="決戰布魯塞爾 Showdown in Brussels：瀏覽器 3D 教育遊戲。玩家走進歐盟機構大樓，和各部門官員、議員、部長談判，讓一條歐盟法律通過議會和理事會表決。有十三個議題、多種結局，中文和英文，電腦和手機都能玩。">
+<meta name="description" content="Showdown in Brussels: a 3D web game about how the European Union makes laws.">
+<meta name="theme-color" content="#0e1e42">
+<meta property="og:title" content="決戰布魯塞爾 Showdown in Brussels">
+<meta property="og:description" content="一條歐盟法律，27 個國家，720 位議員。你能讓它通過嗎？">
+<meta property="og:image" content="img/title_a.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Crect x='-16' y='-16' width='32' height='32' rx='6' fill='%230e1e42'/%3E%3Cpath transform='scale(1.2)' fill='%23e5c878' d='M0-10 2.4-3.2H9.5L3.8 1.2 5.9 8.1 0 3.9-5.9 8.1-3.8 1.2-9.5-3.2H-2.4z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=54">
+<link rel="preload" href="fonts/genwan-sb.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/ui.css?v=54">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="決戰布魯塞爾">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="shade"></div>
+<div id="hud" hidden>
+  <div id="meters"></div>
+  <div id="goal"><i id="needle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l7 18-7-5-7 5z"/></svg></i><div><b id="goalText"></b><span id="goalSub"></span></div><button id="warp"></button></div>
+  <div id="tools"><button id="bDoc"></button><button id="bSnd"></button><button id="bMenu"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+</div>
+<canvas id="map" width="352" height="300" hidden aria-hidden="true"></canvas>
+<div id="tip" hidden></div>
+<div id="prompt" hidden></div>
+<div id="joy" hidden><div id="knob"></div></div>
+<button id="act" hidden></button>
+<div id="dlg" hidden role="dialog" aria-live="polite"><div class="face" hidden></div><button id="bAuto"></button><button id="bLog"></button><div class="who"><b></b><span></span><i class="rel"></i></div><p class="txt"></p><div class="opts"></div><div class="foot"></div></div>
+<div id="vote" hidden></div>
+<div id="intro" hidden></div>
+<div id="panel" hidden></div>
+<div id="gpop" hidden role="note"></div>
+<div id="toast"></div>
+<div id="news" aria-live="polite"></div>
+<div id="fade" aria-hidden="true"></div>
+<div id="rot" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="12" width="40" height="76" rx="6" fill="none" stroke="#e5c878" stroke-width="3"/><path d="M44 80h12" stroke="#e5c878" stroke-width="3" stroke-linecap="round"/><path d="M50 40l4 7.500h-8z" fill="#e5c878"/></svg><b id="rotT"></b><span id="rotS"></span><button id="rotB"></button></div>
+<div id="load"><svg viewBox="-30 -30 60 60" width="86" aria-hidden="true"><g id="ls"></g></svg><b>決戰布魯塞爾</b><span>Showdown in Brussels</span><em>載入中… Loading…</em></div>
+<script>document.getElementById("ls").innerHTML=Array.from({length:12},(_,i)=>{const a=i/12*6.283;return `<path style="animation-delay:${i*.1}s" transform="translate(${Math.sin(a)*22} ${-Math.cos(a)*22}) scale(.42)" d="M0-10 2.4-3.2H9.5L3.8 1.2 5.9 8.1 0 3.9-5.9 8.1-3.8 1.2-9.5-3.2H-2.4z"/>`}).join("")</script>
+<script>
+// 啟動失敗（例如 3D 開不起來）：自動重試兩次，還是不行就說明原因，不留空白畫面
+addEventListener('error', function (e) { if (window.__eu || !e.message) return; var n = 0, l = document.querySelector('#load em'); try { n = +sessionStorage.getItem('eug_retry') || 0; sessionStorage.setItem('eug_retry', n + 1); sessionStorage.setItem('eug_err', e.message + ' ' + e.filename + ':' + e.lineno); } catch (x) { n = 9; } if (n < 2) setTimeout(function () { location.reload(); }, 900); else if (l) l.innerHTML = '3D 畫面開不起來。請關掉其他分頁再重新整理，或換 Chrome、Edge、Safari 最新版。<br>The 3D view could not start. Close other tabs and reload, or use an up-to-date browser.'; });
+addEventListener('load', function () { setTimeout(function () { if (window.__eu) try { sessionStorage.removeItem('eug_retry'); } catch (x) {} }, 1500); });
+</script>
+<script src="js/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="js/content.js?v=54"></script>
+<script src="js/glossary.js?v=54"></script>
+<script src="js/portraits.js?v=54"></script>
+<script src="js/logic.js?v=54"></script>
+<script src="js/music.js?v=54"></script>
+<script src="js/voice.js?v=54"></script>
+<script src="js/audio.js?v=54"></script>
+<script src="js/people.js?v=54"></script>
+<script src="js/world.js?v=54"></script>
+<script src="js/intro.js?v=54"></script>
+<script src="js/game.js?v=54"></script>
+</body>
+</html>

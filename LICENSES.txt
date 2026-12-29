@@ -1,0 +1,78 @@
+決戰布魯塞爾 / Showdown in Brussels — third-party licences
+
+1. 3D characters and motion (models/) — Microsoft Rocketbox Avatar Library
+   https://github.com/microsoft/Microsoft-Rocketbox
+   Changes: heads and bodies recombined, textures resized, recoloured, geometry converted.
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. Three.js r128 (js/three.min.js) — https://threejs.org
+
+The MIT License
+
+Copyright © 2010-2021 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+3. Pictures (img/) — portraits, scenes, materials and the street view were generated with Google Gemini and edited for this game.
+
+4. Music
+   Piano and Orchestra styles, and all sound effects: synthesised by the game's own code.
+   Ending melody: Beethoven, "Ode to Joy" (public domain).
+   Live recording style (music/*.mp3): performances by United States military bands,
+   works of the U.S. federal government, public domain. Source: Wikimedia Commons.
+   Changes made: trimmed, volume evened out, faded, converted to MP3.
+   - title: Handel, Water Music, 11. Allegro - U.S. Marine Chamber Orchestra
+   - lobby: J. S. Bach, Air from Orchestral Suite No. 3 - U.S. Air Force Strings
+   - commission: Donizetti, Allegro in C Major - U.S. Air Force Strings
+   - parliament: Handel, Water Music, 14. Lentement - U.S. Marine Chamber Orchestra
+   - council: Handel, Water Music, 16. Sarabande - U.S. Marine Chamber Orchestra
+   - vote: Vivaldi, Winter (The Four Seasons) - U.S. Air Force Strings
+   - win: Anthem of Europe (Beethoven) - U.S. Navy Band
+   - lose: Elgar, Serenade for Strings - U.S. Army Strings
+   No endorsement by the performers or the U.S. government is implied.
+
+5. EU emblem — used for educational purposes under the Council of Europe / European Commission rules for third-party use. This game is not produced or endorsed by any EU institution.
+
+6. Fonts (subset to the characters used in the game), all under the SIL Open Font License 1.1 (full text and copyright lines: fonts/OFL.txt):
+   GenWanMin2 TW (ButTaiwan), Noto Sans TC (Google/Adobe), Marcellus (Astigmatic, renamed subset), EB Garamond (The EB Garamond Project Authors), Alegreya Sans (Juan Pablo del Peral, Huerta Tipografica).
+
+7. Character voices (voice/*.mp3): AI-generated speech made with Kokoro-82M (hexgrad), Apache License 2.0. No real person's voice is imitated. The model itself is not included in this game.
