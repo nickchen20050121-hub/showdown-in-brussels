@@ -144,3 +144,6 @@ html,body{overscroll-behavior:none}.a2h{font-size:13.5px!important;opacity:.8!im
 @media (prefers-reduced-motion:reduce){.maj{animation:none}}
 @media (max-height:480px){[data-ui] #vote .vt{gap:3px;margin-top:5px}[data-ui] #vote .vt span{font-size:11px;padding:0 6px;line-height:18px}[data-ui] #vote .rule{margin-bottom:3px;padding-right:200px}[data-ui] #vote .vrow{margin:2px 0}[data-ui] #vote .vres{position:absolute;right:20px;top:9px;margin:0}[data-ui] #vote .vres b{font-size:20px}[data-ui] #vote .vres button{padding:6px 18px;min-height:40px}}
 #fs{position:fixed;inset:0;z-index:70;display:grid;place-content:center;justify-items:center;gap:10px;background:rgba(8,16,38,.9);color:#fff;text-align:center;touch-action:manipulation}#fs[hidden]{display:none}#fs b{font:700 30px var(--serif);color:var(--gold)}#fs span{font-size:16px}#fs button{margin-top:26px;background:none;border:0;color:#c9d3ea;text-decoration:underline;font-size:14px;min-height:44px;padding:0 18px}
+.resx{font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nt td{vertical-align:top}.nt td:first-child{min-width:110px}
+@media(max-height:480px){.evt .ev .art.wide{height:54px;min-height:0}}
+@media(max-height:480px){body:has(#dlg:not([hidden])) #news{transform:translateX(115%)}}
