@@ -2,7 +2,7 @@ window.EUWorld = function (canvas, C, opt) {
   const T = THREE, touch = opt.touch, api = {}, K = c => new T.Color(c).convertSRGBToLinear();
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .84;
-  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   let pr = Math.min(devicePixelRatio || 1, 2), prMin = .75; R.setPixelRatio(pr);
   const S = new T.Scene(); S.background = K(0xc6cdd8); S.fog = new T.Fog(K(0xc6cdd8), 60, 190);
   const cam = new T.PerspectiveCamera(55, 1, .1, 260);
@@ -14,9 +14,9 @@ window.EUWorld = function (canvas, C, opt) {
     B(0xdfeaff, 3, 26, 11, .3, 0, 1, 19.5); B(0xffe2b0, 1.4, .3, 6, 18, -19.5, 2, 0);
     const p = new T.PMREMGenerator(R); S.environment = p.fromScene(e, .03).texture; p.dispose();
   })();
-  S.add(new T.HemisphereLight(0xf4f8ff, 0x6d6558, .34));
-  const sun = new T.DirectionalLight(0xffeed6, 1.25); sun.position.set(16, 40, 30); sun.castShadow = true;
-  sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+  S.add(new T.HemisphereLight(0xf4f8ff, 0x7a7266, .42));
+  const sun = new T.DirectionalLight(0xffe6c4, 1.05); sun.position.set(16, 40, 30); sun.castShadow = true;
+  sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = touch ? 2.2 : 4;
   Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 5, far: 100 }); S.add(sun, sun.target);
   const FONT = 'Alegreya,NSTC,"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif';
   function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 16; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
@@ -53,7 +53,7 @@ window.EUWorld = function (canvas, C, opt) {
     for (const [mat, list] of batches) {
       const n = list.reduce((a, g) => a + g.attributes.position.count, 0), out = new T.BufferGeometry();
       for (const [k, s] of [['position', 3], ['normal', 3], ['uv', 2]]) { const arr = new Float32Array(n * s); let o = 0; for (const g of list) { arr.set(g.attributes[k].array, o); o += g.attributes[k].array.length; } out.setAttribute(k, new T.BufferAttribute(arr, s)); }
-      const m = new T.Mesh(out, mat); m.castShadow = mat !== MT.glass && mat !== MT.light; m.receiveShadow = mat !== MT.light; if (mat === MT.glass) m.renderOrder = 5; S.add(m);
+      const m = new T.Mesh(out, mat); m.castShadow = mat !== MT.glass && mat !== MT.light && mat !== MT.steel; m.receiveShadow = mat !== MT.light; if (mat === MT.glass) m.renderOrder = 5; S.add(m);
     }
     batches.clear();
   }
@@ -99,7 +99,7 @@ window.EUWorld = function (canvas, C, opt) {
   }
   api.drawFlag = flag; api.drawEU = euFlag;
   const g0 = new T.Mesh(new T.PlaneGeometry(400, 400), M(0x6f6a64, { roughness: 1, envMapIntensity: .15 })); g0.rotation.x = -Math.PI / 2; g0.position.y = -.02; g0.receiveShadow = true; S.add(g0);
-  const marbleM = photo(new T.MeshStandardMaterial({ color: K(0xc4c9d2), roughness: .36, envMapIntensity: .8 }), 'marble', 0xc3c7d0);
+  const marbleM = photo(new T.MeshStandardMaterial({ color: K(0xc4c9d2), roughness: .22, envMapIntensity: .72 }), 'marble', 0x8d929d);
   floor(-12, 12, -12, 12, marbleM, 4.8);
   floor(-32, -12, -10, 10, photo(new T.MeshStandardMaterial({ color: K(0x54627a), roughness: .95, envMapIntensity: .2 }), 'carpet2', 0xffffff, .01), 3);
   floor(-17, 17, -42, -12, photo(new T.MeshStandardMaterial({ color: K(0x1f3668), roughness: .95, envMapIntensity: .2 }), 'carpet', 0xffffff, .01), 3);
@@ -121,12 +121,14 @@ window.EUWorld = function (canvas, C, opt) {
   for (let i = 0; i < 9; i++) { const x = -10 + i * 2.5, z = 17.5; cyl(MT.steel, .05, .06, 7, x, 3.5, z, 10); }
   { const A = 1.32, R0 = 50, g = new T.CylinderGeometry(R0, R0, 1, 48, 1, true, -A, 2 * A), hh = 2 * A * R0 * 878 / 2048, m = new T.MeshBasicMaterial({ side: T.BackSide, fog: false, toneMapped: false, color: 0xc6cdd8 }); g.scale(1, hh, 1); const b = new T.Mesh(g, m); b.position.set(0, 1.3 + hh * (.655 - .5), 12); S.add(b); TL.load('img/tex/street.webp', t => { t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping; t.repeat.x = -1; t.anisotropy = 8; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; }); }
   for (const x of [-9, 9]) { rbox(MT.stone, 5, .7, 1.6, .06, x, .35, 21); for (let i = 0; i < 9; i++) put(new T.IcosahedronGeometry(.42, 1), i % 2 ? MT.leaf : MT.leaf2, x - 2 + i * .5, .85, 21 + (i % 3 - 1) * .28, i); }
+  const ctT = tex(128, 128, (g, w) => { const k = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); k.addColorStop(0, 'rgba(14,18,30,.62)'); k.addColorStop(.42, 'rgba(14,18,30,.42)'); k.addColorStop(.72, 'rgba(14,18,30,.12)'); k.addColorStop(1, 'rgba(14,18,30,0)'); g.fillStyle = k; g.fillRect(0, 0, w, w); }), ctM = new T.MeshBasicMaterial({ map: ctT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  function contact(x, z, w, d) { const m = new T.Mesh(new T.PlaneGeometry(w, d), ctM); m.rotation.x = -Math.PI / 2; m.position.set(x, .03, z); m.renderOrder = 1; S.add(m); }
   board(9.6, 9.6, 1024, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = 'rgba(19,38,79,.93)'; g.beginPath(); g.arc(w / 2, w / 2, w * .47, 0, TAU); g.fill(); g.strokeStyle = '#c9a24a'; g.lineWidth = 9; g.beginPath(); g.arc(w / 2, w / 2, w * .455, 0, TAU); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(w / 2, w / 2, w * .2, 0, TAU); g.stroke(); g.fillStyle = '#d9b45a'; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; star(g, w / 2 + Math.sin(a) * w * .33, w / 2 - Math.cos(a) * w * .33, w * .046); } }, 0, .03, 0, 0, false);
   { const m = S.children[S.children.length - 1]; m.rotation.set(-Math.PI / 2, 0, 0); m.material.transparent = true; m.material.roughness = .22; m.material.envMapIntensity = .7; m.receiveShadow = true; }
   const ring = new T.Group(); ring.position.set(0, 5.3, 0); S.add(ring); // 懸掛的十二星環
   { const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? .115 : .3; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * k, Math.sin(a) * k); } const sg = new T.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 1 }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, m = new T.Mesh(sg, MT.gold); m.position.set(Math.sin(a) * 3.4, 0, Math.cos(a) * 3.4); m.rotation.y = a; m.castShadow = true; ring.add(m); } const t1 = new T.Mesh(new T.TorusGeometry(3.4, .025, 8, 90), MT.steel); t1.rotation.x = Math.PI / 2; t1.position.y = .36; ring.add(t1); }
-  [[-8, -8], [8, -8], [-8, 8], [8, 8]].forEach(([x, z]) => { cyl(MT.panel, .42, .42, H, x, H / 2, z, 28); cyl(MT.navy, .5, .5, .3, x, .15, z, 28); cyl(MT.gold, .45, .45, .06, x, H - .5, z, 28); solid(x, z, 1, 1); });
-  box(MT.navy, 4.6, 1.02, .9, 7.2, .51, 9); box(MT.woodD, 4.8, .07, 1.1, 7.2, 1.05, 9); box(MT.gold, 4.6, .03, .02, 7.2, .82, 8.54); box(MT.screen, .55, .34, .04, 6.2, 1.32, 9.1); solid(7.2, 9, 4.8, 1.1);
+  [[-8, -8], [8, -8], [-8, 8], [8, 8]].forEach(([x, z]) => { cyl(MT.panel, .42, .42, H, x, H / 2, z, 28); cyl(MT.navy, .5, .5, .3, x, .15, z, 28); cyl(MT.gold, .45, .45, .06, x, H - .5, z, 28); solid(x, z, 1, 1); contact(x, z, 2.5, 2.5); });
+  box(MT.navy, 4.6, 1.02, .9, 7.2, .51, 9); box(MT.woodD, 4.8, .07, 1.1, 7.2, 1.05, 9); box(MT.gold, 4.6, .03, .02, 7.2, .82, 8.54); box(MT.screen, .55, .34, .04, 6.2, 1.32, 9.1); solid(7.2, 9, 4.8, 1.1); contact(7.2, 9, 6.4, 2.5);
   const leafG = (L, W, bend) => cached(`lf${L},${W},${bend}`, () => { const g = new T.PlaneGeometry(W, L, 2, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getY(i) / L + .5, w = Math.pow(Math.sin(Math.PI * Math.min(1, .06 + u * .94)), .7), x = p.getX(i) * w; p.setXYZ(i, x, L * (u - bend * .45 * u * u), L * bend * .75 * u * u + Math.abs(x) * .35); } g.computeVertexNormals(); return g; });
   const plant = (x, z) => { cyl(MT.white, .36, .27, .62, x, .31, z, 32); cyl(MT.gold, .365, .365, .025, x, .6, z, 32); cyl(MT.dark, .33, .33, .02, x, .615, z, 24);
     for (let i = 0; i < 26; i++) { const a = i * 2.39996, k = i / 26; put(leafG([1.05, 1.25, .95][i % 3], [.17, .2, .15][i % 3], [.55, .8, 1.05][Math.min(2, Math.floor(k * 3))]), i % 3 ? MT.leaf : MT.leaf2, x + Math.sin(a) * .06, .62 + (1 - k) * .42, z + Math.cos(a) * .06, a, .1 + k * .42); } solid(x, z, .8, .8); };
