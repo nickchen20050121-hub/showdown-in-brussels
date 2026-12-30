@@ -1,9 +1,9 @@
 window.EUWorld = function (canvas, C, opt) {
   const T = THREE, touch = opt.touch, api = {}, K = c => new T.Color(c).convertSRGBToLinear();
-  const R = new T.WebGLRenderer({ canvas, antialias: !touch, powerPreference: 'high-performance' });
+  const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .84;
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-  let pr = Math.min(devicePixelRatio || 1, touch ? 1.5 : 2); R.setPixelRatio(pr);
+  let pr = Math.min(devicePixelRatio || 1, 2), prMin = .75; R.setPixelRatio(pr);
   const S = new T.Scene(); S.background = K(0xc6cdd8); S.fog = new T.Fog(K(0xc6cdd8), 60, 190);
   const cam = new T.PerspectiveCamera(55, 1, .1, 260);
   const TAU = Math.PI * 2, H = 6.4;
@@ -19,7 +19,7 @@ window.EUWorld = function (canvas, C, opt) {
   sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
   Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 5, far: 100 }); S.add(sun, sun.target);
   const FONT = 'Alegreya,NSTC,"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif';
-  function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
+  function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 16; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const noise = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { const v = rnd() > .5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${rnd() * a})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); } };
   const marble = (a, b, vein) => (g, w, h) => {
@@ -84,11 +84,11 @@ window.EUWorld = function (canvas, C, opt) {
   const live = f => { texts.push(f); f(); };
   function board(w, h, px, draw, x, y, z, ry, emissive) {
     const mat = emissive === false ? new T.MeshStandardMaterial({ roughness: .5, envMapIntensity: .3 }) : new T.MeshBasicMaterial({ toneMapped: false }), m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; S.add(m);
-    const redraw = () => { if (mat.map) mat.map.dispose(); mat.map = tex(px, Math.round(px * h / w), draw); mat.needsUpdate = true; }; live(redraw); m.redraw = redraw; return m;
+    const redraw = () => { if (mat.map) mat.map.dispose(); const H0 = Math.round(px * h / w), k = Math.min(2, 2300 / Math.max(px, H0)); /* 看板用兩倍解析度畫，字才清楚 */ mat.map = tex(Math.round(px * k), Math.round(H0 * k), g => { g.scale(k, k); draw(g, px, H0); }); mat.needsUpdate = true; }; live(redraw); m.redraw = redraw; return m;
   }
   const star = (g, x, y, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .382 : r; g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } g.closePath(); g.fill(); };
   const euFlag = (g, x, y, w, h) => { g.fillStyle = '#003399'; g.fillRect(x, y, w, h); g.fillStyle = '#ffcc00'; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; star(g, x + w / 2 + Math.sin(a) * h / 3, y + h / 2 - Math.cos(a) * h / 3, h / 18); } };
-  const sign = (p, x, z, ry, w) => { w = w || 5.4; board(w, w / 5.4, 1080, (g, W, Hh) => { const k = g.createLinearGradient(0, 0, W, 0); k.addColorStop(0, '#0e1e42'); k.addColorStop(1, '#16305f'); g.fillStyle = k; g.fillRect(0, 0, W, Hh); g.fillStyle = '#c9a24a'; g.fillRect(0, Hh - 7, W, 7); euFlag(g, 34, Hh / 2 - 44, 132, 88); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = `700 70px ${FONT}`; const a = p[lang], b = p[lang === 'zh' ? 'en' : 'zh']; g.fillText(a, 200, Hh / 2 - 22, W - 230); g.globalAlpha = .7; g.font = `400 34px ${FONT}`; g.fillText(b, 202, Hh / 2 + 44, W - 230); }, x, 4.62, z, ry); };
+  const sign = (p, x, z, ry, w) => { w = w || 5.4; board(w, w / 5.4, 1080, (g, W, Hh) => { const k = g.createLinearGradient(0, 0, W, 0); k.addColorStop(0, '#0e1e42'); k.addColorStop(1, '#16305f'); g.fillStyle = k; g.fillRect(0, 0, W, Hh); g.fillStyle = '#c9a24a'; g.fillRect(0, Hh - 7, W, 7); euFlag(g, 34, Hh / 2 - 44, 132, 88); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = `700 88px ${FONT}`; const a = p[lang], b = p[lang === 'zh' ? 'en' : 'zh']; g.fillText(a, 200, Hh / 2 - 22, W - 230); g.globalAlpha = .7; g.font = `500 42px ${FONT}`; g.fillText(b, 202, Hh / 2 + 52, W - 230); }, x, 4.62, z, ry); };
   function flag(g, code, x, y, w, h) {
     const V = c => c.forEach((k, i) => { g.fillStyle = k; g.fillRect(x + w * i / c.length, y, w / c.length + .5, h); }), Hz = (c, r) => { let t = 0; const s = (r || c.map(() => 1)).reduce((a, b) => a + b); c.forEach((k, i) => { const q = (r ? r[i] : 1) / s; g.fillStyle = k; g.fillRect(x, y + h * t, w, h * q + .5); t += q; }); };
     const cross = (bg, c, c2) => { g.fillStyle = bg; g.fillRect(x, y, w, h); g.fillStyle = c; g.fillRect(x + w * .28, y, w * .16, h); g.fillRect(x, y + h * .39, w, h * .22); if (c2) { g.fillStyle = c2; g.fillRect(x + w * .32, y, w * .08, h); g.fillRect(x, y + h * .445, w, h * .11); } };
@@ -99,7 +99,7 @@ window.EUWorld = function (canvas, C, opt) {
   }
   api.drawFlag = flag; api.drawEU = euFlag;
   const g0 = new T.Mesh(new T.PlaneGeometry(400, 400), M(0x6f6a64, { roughness: 1, envMapIntensity: .15 })); g0.rotation.x = -Math.PI / 2; g0.position.y = -.02; g0.receiveShadow = true; S.add(g0);
-  const marbleM = photo(new T.MeshStandardMaterial({ color: K(0xc4c9d2), roughness: .2, envMapIntensity: .75 }), 'marble', 0xc3c7d0);
+  const marbleM = photo(new T.MeshStandardMaterial({ color: K(0xc4c9d2), roughness: .36, envMapIntensity: .8 }), 'marble', 0xc3c7d0);
   floor(-12, 12, -12, 12, marbleM, 4.8);
   floor(-32, -12, -10, 10, photo(new T.MeshStandardMaterial({ color: K(0x54627a), roughness: .95, envMapIntensity: .2 }), 'carpet2', 0xffffff, .01), 3);
   floor(-17, 17, -42, -12, photo(new T.MeshStandardMaterial({ color: K(0x1f3668), roughness: .95, envMapIntensity: .2 }), 'carpet', 0xffffff, .01), 3);
@@ -280,8 +280,10 @@ window.EUWorld = function (canvas, C, opt) {
     u.blink(!!close && (t + u.up.id * .37) % 4.1 < .14); u.mouth.visible = u.talk; if (u.talk) u.mouth.scale.set(1.05, .15 + Math.abs(Math.sin(t * 11) * Math.sin(t * 4.3)) * .5, .55);
   }
   const SITC = [['m1', 'ma6', 0x2b2e34], ['f1', 'fa7', 0x223a66], ['m2', 'ma16', 0x37495e], ['f3', 'f3', 0x43264a, 0x4a2a1c], ['m3', 'm6', 0x1c2c52], ['f4', 'fa15'], ['m5', 'ma12', 0x2c3038], ['ma3', 'ma3'], ['fa13', 'fa13', 0x5a5f6a], ['m2', 'ma10', 0x202a3c], ['f1', 'f1', 0x5a2430], ['m1', 'm7', 0x4a4236], ['fa7', 'fa2', 0x2e4a44], ['m3', 'ma20', 0x33303c]];
+  const crowds = []; let shF = 0; const fr = new T.Frustum(), pm = new T.Matrix4(), ROOMS = [new T.Sphere(new T.Vector3(EP.x, 1, EP.z + 7), 15), new T.Sphere(new T.Vector3(CO.x, 1, CO.z), 6.5)];
+  function crowdCull() { if (!crowds.length) return; fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const v = ROOMS.map((b, i) => fr.intersectsSphere(b) && (!!shot || !(i === 0 ? camPos.x > 12.5 && camPos.z > -11.5 || camPos.x < -12.5 && camPos.z > -11.5 : camPos.z < -12.5))); for (const [I, r] of crowds) I.visible = v[r]; }
   crowd = () => { const L = SITC.slice(0, touch ? 8 : 14), by = L.map(() => []); sitList.forEach((p, i) => { if (!touch || i % 3 !== 1) by[(i * 5 + (i / 14 | 0)) % L.length].push(p); });
-    L.forEach(([b, h, suit, hair], k) => { const parts = P3.bake({ b, h, suit, hair, glasses: k % 4 === 2 ? 1 : undefined }, P => P.pose(k * 1.7, { sit: 1, hy: (k % 5 - 2) * .1 }), touch ? .045 : .03); parts.forEach(([g, m]) => { const I = new T.InstancedMesh(g, m, by[k].length); I.frustumCulled = false; I.receiveShadow = false; I.castShadow = false; by[k].forEach((p, i) => { q.setFromEuler(eu.set(0, p[3], 0)); m4.compose(new T.Vector3(p[0], p[1], p[2]), q, v1); I.setMatrixAt(i, m4); }); S.add(I); }); }); };
+    L.forEach(([b, h, suit, hair], k) => { const parts = P3.bake({ b, h, suit, hair, glasses: k % 4 === 2 ? 1 : undefined }, P => P.pose(k * 1.7, { sit: 1, hy: (k % 5 - 2) * .1 }), touch ? .045 : .03); parts.forEach(([g, m]) => { [0, 1].forEach(rm => { const Q = by[k].filter(p => (p[2] > -12) == !!rm); if (!Q.length) return; const I = new T.InstancedMesh(g, m, Q.length); I.frustumCulled = false; I.receiveShadow = false; I.castShadow = false; Q.forEach((p, i) => { q.setFromEuler(eu.set(0, p[3], 0)); m4.compose(new T.Vector3(p[0], p[1], p[2]), q, v1); I.setMatrixAt(i, m4); }); S.add(I); crowds.push([I, rm]); }); }); }); };
   const sitList = seats.filter(() => rnd() < .55).map(q => [q.x + Math.sin(q.a) * .02, q.y, q.z + Math.cos(q.a) * .02, q.a + Math.PI]); for (let i = 0; i < 27; i++) { const a = Math.PI + (i - 13) / 27 * TAU; if (i % 9 !== 4) sitList.push([CO.x + Math.cos(a) * 5.12, .02, CO.z + Math.sin(a) * 5.12, -a - Math.PI / 2]); }
   const oldCrowd = () => { const sit = sitList;
     const tor = lathe([[.001, .46], [.17, .48], [.165, .62], [.19, .86], [.18, .94], [.11, 1.01], [.05, 1.05], [.05, 1.12]], 1.12, .74), head = new T.SphereGeometry(.1, 14, 10); head.scale(.86, 1.2, .96); head.translate(0, 1.21, .01); const hr = new T.SphereGeometry(.109, 14, 8, 0, TAU, 0, Math.PI * .55); hr.scale(.9, 1.2, 1); hr.rotateX(-.42); hr.translate(0, 1.225, -.006); const sh = new T.PlaneGeometry(.075, .2); sh.translate(0, .93, .139); const lap = new T.BoxGeometry(.32, .13, .42); lap.translate(0, .53, .2); const arm = new T.BoxGeometry(.46, .09, .3); arm.translate(0, .74, .2);
@@ -301,8 +303,10 @@ window.EUWorld = function (canvas, C, opt) {
     lobbyist: [-3.4, 1.6, .6, { suit: 0x17171b, tie: 0x5c1f2c, hair: 0x1a1412, style: 'side' }], whistle: [-21, 4.2, 2.9, { f: 1, suit: 0x5a5f6a, hair: 0x6b3f28, style: 'long', glasses: 1 }], intern: [4.6, 1.2, -.8, { suit: 0x39424f, tie: 0x2c3a35, hair: 0x4a3526 }] };
   const SLOT = { dg: [[-17.4, -5.6, .2], [-24, -5.6, .2], [-18.5, 5.6, 2.9]], chair: [[-13.6, -15.2, 1.2], [-13.6, -18.4, 1.3], [13.6, -15.2, -1.2]] };
   const npcs = {};
-  function label(key) { const sp = new T.Sprite(new T.SpriteMaterial({ depthTest: false, transparent: true, toneMapped: false })); sp.renderOrder = 20; const c = C.characters[key]; live(() => { if (sp.material.map) sp.material.map.dispose(); sp.material.map = tex(640, 150, (g, w, h) => { const n = c.name[lang], r = c.role[lang]; g.font = `700 46px ${FONT}`; const a = g.measureText(n).width; g.font = `400 32px ${FONT}`; const W0 = Math.min(w, Math.max(a, g.measureText(r).width) + 56), x = (w - W0) / 2; g.fillStyle = 'rgba(14,30,66,.88)'; g.fillRect(x, 8, W0, 126); g.fillStyle = '#c9a24a'; g.fillRect(x, 130, W0, 5); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `700 46px ${FONT}`; g.fillText(n, w / 2, 48, w - 30); g.fillStyle = '#c4cfe6'; g.font = `400 32px ${FONT}`; g.fillText(r, w / 2, 100, w - 30); }); sp.material.needsUpdate = true; }); sp.scale.set(1.75, .41, 1); return sp; }
-  for (const k in LOOK) { const [x, z, r, o] = LOOK[k], p = person(o, k); p.position.set(x, 0, z); p.rotation.y = r; p.userData.home = r; const l = label(k); l.position.set(x, (o.h || 1) * 2.12, z); S.add(l); p.userData.label = l; npcs[k] = p; items.push({ key: k, x, z, r: 2.3, npc: p }); }
+  const tags = document.createElement('div'); tags.id = 'tags'; tags.setAttribute('aria-hidden', 'true'); canvas.after(tags); const v3 = new T.Vector3();
+  function label(key) { const el = document.createElement('div'), c = C.characters[key]; el.hidden = true; tags.append(el); live(() => { el.innerHTML = ''; const b = document.createElement('b'), s = document.createElement('span'); b.textContent = c.name[lang]; s.textContent = c.role[lang]; el.append(b, s); }); return { position: new T.Vector3(), visible: false, el, op: 1, k: 1 }; }
+  function drawTags() { for (const it of items) { const l = it.npc && it.npc.userData.label; if (!l) continue; let on = l.visible; if (on) { v3.copy(l.position).project(cam); on = v3.z < 1 && Math.abs(v3.x) < 1.15 && Math.abs(v3.y) < 1.15; } if (l.el.hidden === on) l.el.hidden = !on; if (on) { l.el.style.transform = `translate(${((v3.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v3.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-50%) scale(${l.k.toFixed(3)})`; l.el.style.opacity = l.op.toFixed(2); } } }
+  for (const k in LOOK) { const [x, z, r, o] = LOOK[k], p = person(o, k); p.position.set(x, 0, z); p.rotation.y = r; p.userData.home = r; const l = label(k); l.position.set(x, (o.h || 1) * 2.12, z); p.userData.label = l; npcs[k] = p; items.push({ key: k, x, z, r: 2.3, npc: p }); }
   items.push({ key: 'info', x: -6, z: -10.4, r: 2 }, { key: 'quiz', x: -6.2, z: 8.8, r: 1.9 }, { key: 'podium', x: 0, z: -35.6, r: 2.2 });
   const EX = ['lobbyist', 'whistle', 'intern']; api.showExtra = k => { items.forEach(i => { if (EX.includes(i.key)) i.off = i.key !== k; }); }; api.showExtra(null);
   api.setIssue = (dg, chair) => {
@@ -348,7 +352,11 @@ window.EUWorld = function (canvas, C, opt) {
   const SHOTS = { cine: () => cineF(cineT), title: t => [[Math.sin(t * .05) * 7, 2.5 + Math.sin(t * .11) * .3, 8.6], [0, 3.1, -4]], ep: () => [[0, 5.6, -40.6], [0, -.3, -22]], epScreen: () => [[0, 3.4, -30], [0, 3.6, -42]], cou: t => [[14.2, 5.4, 5.5 + Math.sin(t * .2)], [23.4, innerWidth > innerHeight ? -1.4 : -.6, -.4]] };
   function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 70 : 55; cam.updateProjectionMatrix(); } addEventListener('resize', resize); resize();
   let slow = 0, frames = 0;
-  api.quality = q => { pr = Math.min(devicePixelRatio || 1, [1, touch ? 1.5 : 2, 2.5][q]) * (q ? 1 : .85); slow = 0; frames = q === 2 ? -1e9 : 0; R.setPixelRatio(pr); if (sun.castShadow !== !!q) { sun.castShadow = !!q; S.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } const z = q === 2 ? 4096 : 2048; if (sun.shadow.mapSize.x !== z) { sun.shadow.mapSize.set(z, z); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } resize(); };
+  let autoQ = false, tier = -1;
+  const setTier = q => { tier = q; const dp = devicePixelRatio || 1; pr = Math.min(dp, [touch ? 1.4 : 1, 2, 3][q]); prMin = Math.min(dp, touch ? [1, 1.5, 1.8][q] : [.75, 1, 1.4][q]); slow = 0; frames = 0; R.setPixelRatio(pr); if (sun.castShadow !== !!q) { sun.castShadow = !!q; S.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } const z = q === 2 ? 4096 : 2048; if (sun.shadow.mapSize.x !== z) { sun.shadow.mapSize.set(z, z); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } resize(); };
+  api.quality = q => { const a = q > 2; if (a && autoQ) return; autoQ = a; setTier(a ? 2 : q); };
+  const easeOff = () => { slow = 0; frames = 0; if (pr > prMin + .01) { pr = Math.max(prMin, pr * .85); R.setPixelRatio(pr); resize(); } else if (tier > 0) { const p0 = pr; setTier(tier - 1); if (pr > p0) { pr = Math.max(prMin, p0); R.setPixelRatio(pr); resize(); } } };
+  api.qinfo = () => ({ autoQ, tier, pr, slow }); api.easeOff = easeOff;
   api.update = (dt, t) => {
     const I = api.input, p = player.position; let sp = 0;
     if (!api.frozen) { let x = I.x, y = I.y; const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; } if (L > .08) { sp = (I.run ? 6 : 3.4) * Math.min(1, L); const mx = (-Math.sin(cy) * y + Math.cos(cy) * x) * sp * dt, mz = (-Math.cos(cy) * y - Math.sin(cy) * x) * sp * dt; const ox = p.x, oz = p.z; if (!blocked(p.x + mx, p.z)) p.x += mx; if (!blocked(p.x, p.z + mz)) p.z += mz; api.moved += Math.hypot(p.x - ox, p.z - oz); player.rotation.y = lerpA(player.rotation.y, Math.atan2(mx, mz), Math.min(1, dt * 11)); if (Math.hypot(p.x - ox, p.z - oz) < 1e-4) sp = 0; } }
@@ -360,7 +368,7 @@ window.EUWorld = function (canvas, C, opt) {
     if (focus) player.rotation.y = lerpA(player.rotation.y, Math.atan2(focus.position.x - p.x, focus.position.z - p.z), Math.min(1, dt * 8));
     animate(player, sp, dt, t);
     api.near = null; let bd = 1e9; for (const i of items) { if (i.off) continue; const d = Math.hypot(i.x - p.x, i.z - p.z); if (d < i.r && d < bd && (!api.usable || api.usable(i.key))) { bd = d; api.near = i; } }
-    for (const it of items) { const n = it.npc; if (!n) continue; if (it.off) { n.visible = n.userData.label.visible = false; continue; } const d = n.position.distanceTo(p), l = n.userData.label; n.visible = d < 48 || !!shot; n.rotation.y = lerpA(n.rotation.y, d < 3 && !shot ? Math.atan2(p.x - n.position.x, p.z - n.position.z) : n.userData.home, Math.min(1, dt * 5)); if (d < 20 || shot) animate(n, 0, dt, t, d < 4 && !shot); const cg = shot && cineO.goal && goal && goal.npc === n; l.visible = cg || !shot && !focus && d < 8.5; l.material.opacity = cg ? 1 : Math.min(1, (8.5 - d) / 2); const ls = cg ? 1 : Math.min(1, Math.max(.35, camPos.distanceTo(l.position) / 4.6)); l.scale.set(1.75 * ls, .41 * ls, 1); }
+    for (const it of items) { const n = it.npc; if (!n) continue; if (it.off) { n.visible = n.userData.label.visible = false; continue; } const d = n.position.distanceTo(p), l = n.userData.label; n.visible = d < 48 || !!shot; n.rotation.y = lerpA(n.rotation.y, d < 3 && !shot ? Math.atan2(p.x - n.position.x, p.z - n.position.z) : n.userData.home, Math.min(1, dt * 5)); if (d < 20 || shot) animate(n, 0, dt, t, d < 4 && !shot); const cg = shot && cineO.goal && goal && goal.npc === n; l.visible = cg || !shot && !focus && d < 8.5; l.op = cg ? 1 : Math.min(1, (8.5 - d) / 2); l.k = cg ? 1 : Math.max(.8, Math.min(1, 6 / camPos.distanceTo(l.position))); }
     if (goal) { arrow.position.y = 2.72 + Math.sin(t * 3) * .07; arrow.rotation.y = t * 1.4; ringM.scale.setScalar(1 + Math.sin(t * 3) * .07); } mk.visible = !!goal && (!shot || !!cineO.goal) && !focus;
     ring.rotation.y = t * .06; if (shot === 'cine' && !api.hold) cineT += dt;
     player.visible = !shot || !!cineO.me;
@@ -372,8 +380,9 @@ window.EUWorld = function (canvas, C, opt) {
     if (camPos.x > 1e8 || camPos.distanceTo(a3) > 24) { camPos.copy(a3); look.copy(b3); } else { camPos.lerp(a3, k); look.lerp(b3, k); }
     cam.position.copy(camPos); cam.lookAt(look); fill.intensity += ((focus ? .55 : 0) - fill.intensity) * Math.min(1, dt * 5); fill.position.copy(camPos); fill.position.y += .5;
     const sx = shot ? look.x : p.x, sz = shot ? look.z : p.z; sun.target.position.set(Math.round(sx), 0, Math.round(sz) - 2); sun.position.set(Math.round(sx) + 13, 34, Math.round(sz) + 18);
+    cam.updateMatrixWorld(); drawTags(); crowdCull(); if (touch) { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = !(shF++ % 2); }
     R.render(S, cam);
-    if (++frames > 60) { slow = slow * .96 + dt * .04; if (frames % 90 === 0 && slow > .034 && pr > .75) { pr = Math.max(.75, pr * .8); R.setPixelRatio(pr); resize(); if (pr < 1) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } } }
+    if (++frames > 40) { slow = slow ? slow * .95 + dt * .05 : dt; if (autoQ && frames > 100 && slow > .03) easeOff(); }
   };
   api.info = () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, pr });
   api.setIssue('dg_trade', 'chair_inta'); api.R = R; return api;
