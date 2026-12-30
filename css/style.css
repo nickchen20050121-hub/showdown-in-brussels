@@ -174,3 +174,9 @@ body.night #shade{display:block!important;opacity:1!important;position:fixed;ins
 :has(>.coach)::before{display:none!important}
 .opts .note:has(>.coach){grid-column:1/-1;border-left:0;padding-left:0}.opts .note:empty{display:none}
 @media(max-height:480px){.card.modes{display:flex;flex-direction:column}.modes .rules{order:3;margin-top:12px}.modes .row{order:4}.modes .mode,.modes button{padding:10px 14px}.modes dl{gap:2px 10px;margin-top:4px;line-height:1.4}}
+
+/* v66 新插圖 */
+#fade.sea{background:linear-gradient(rgba(6,12,28,.5),rgba(6,12,28,.72)),#0a1530 url(../img/art/sc_season.webp) center/cover;text-shadow:0 2px 10px #000,0 0 3px #000}#fade.sea span{color:#e6ecfa}.misc .art.wide,.evt .ev .art.wide{background-position:center 55%}
+@media(max-height:480px){.card.end .art.wide{height:58px;margin-bottom:10px}}
+.evt .ev .art.wide[style*=sc_phone]{background-position:center 92%}.art.wide[style*=sc_win]{background-position:center 88%}.art.wide[style*=sc_lose]{background-position:center 70%}
+@media(max-height:480px){.evt .ev .art.wide[style*=sc_]{height:74px}}
