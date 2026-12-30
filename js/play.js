@@ -5,7 +5,7 @@
     { m: 50, neg: 1, cap: 1, talks: 4, cou: 2, scout: 3, rumour: 0, bar: 2, gain: [-1, 0, 2, 2], lobby: 45, quiz: 2, hit: 1, cand: 2, subtle: 0, bad: 45 },
     { m: 50, neg: 1.25, cap: 1, talks: 4, cou: 3, scout: 3, rumour: .3, bar: 2, gain: [-2, -1, 1, 2], lobby: 50, quiz: 3, hit: 2, cand: 3, subtle: .5, bad: 48 },
     { m: 50, neg: 1.5, cap: 1, talks: 4, cou: 2, scout: 2, rumour: .45, bar: 2, gain: [-3, -2, 1, 3], lobby: 52, quiz: 4, hit: 3, cand: 5, subtle: 1, bad: 50 }];
-  const S = g => STAR[g.star || 1];
+  let S = g => STAR[g.star || 1]; L.setS = f => { S = L.S = f; };
   const ARGS = ['money', 'voters', 'law', 'union'];
   const MIND = { growth: { w: ['money', 'money', 'law', 'voters'], no: 'union' }, green: { w: ['law', 'voters', 'union', 'law'], no: 'money' }, social: { w: ['voters', 'voters', 'money', 'union'], no: 'law' }, budget: { w: ['money', 'money', 'law', 'voters'], no: 'union' }, sov: { w: ['law', 'voters', 'voters', 'money'], no: 'union' }, big: { w: ['money', 'union', 'voters', 'money'], no: 'law' }, east: { w: ['union', 'voters', 'law', 'union'], no: 'money' }, north: { w: ['money', 'law', 'law', 'voters'], no: 'union' }, south: { w: ['union', 'union', 'voters', 'law'], no: 'money' } };
   const CLASH = [['growth', 'green'], ['social', 'budget'], ['north', 'south'], ['big', 'east'], ['budget', 'south']];
@@ -82,6 +82,7 @@
       if (h.k === 'riv' && !h.ok) harm = S(g).hit * W1(C, h.b) * Rb(h.b);
       if (h.k === 'recall' && h.i === 1) harm = -met(RECALL[1]) + W1(C, h.b) * Rb(h.b);
       if (h.k === 'clash') harm = -met(h.fx) + 2 * (W1(C, h.pair[0]) * Rb(h.pair[0]) + W1(C, h.pair[1]) * Rb(h.pair[1]));
+      if (h.k === 'tri' && h.r === 'bad') harm = -met(h.fx) + 3 * Rb('big');
       if (h.k === 'ev') harm = met(h.best) - met(h.fx);
       if (harm > .8) out.push({ ...h, harm, no }); }
     return out.sort((a, b) => b.harm - a.harm).slice(0, 3);

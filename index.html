@@ -12,9 +12,9 @@
 <meta property="og:description" content="一條歐盟法律，27 個國家，720 位議員。你能讓它通過嗎？">
 <meta property="og:image" content="img/title_a.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Crect x='-16' y='-16' width='32' height='32' rx='6' fill='%230e1e42'/%3E%3Cpath transform='scale(1.2)' fill='%23e5c878' d='M0-10 2.4-3.2H9.5L3.8 1.2 5.9 8.1 0 3.9-5.9 8.1-3.8 1.2-9.5-3.2H-2.4z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=64">
+<link rel="stylesheet" href="css/style.css?v=65">
 <link rel="preload" href="fonts/genwan-sb.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/ui.css?v=64">
+<link rel="stylesheet" href="css/ui.css?v=65">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,6 +29,7 @@
   <div id="meters"></div>
   <div id="goal"><i id="needle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l7 18-7-5-7 5z"/></svg></i><div><b id="goalText"></b><span id="goalSub"></span></div><button id="warp"></button></div>
   <div id="tools"><button id="bDoc"></button><button id="bSnd"></button><button id="bMenu"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div id="sup" hidden></div>
 </div>
 <canvas id="map" width="352" height="300" hidden aria-hidden="true"></canvas>
 <div id="tip" hidden></div>
@@ -42,6 +43,7 @@
 <div id="panel" hidden></div>
 <div id="gpop" hidden role="note"></div>
 <div id="toast"></div>
+<div id="goss" aria-live="polite"></div>
 <div id="news" aria-live="polite"></div>
 <div id="fade" aria-hidden="true"></div>
 <div id="rot" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="12" width="40" height="76" rx="6" fill="none" stroke="#e5c878" stroke-width="3"/><path d="M44 80h12" stroke="#e5c878" stroke-width="3" stroke-linecap="round"/><path d="M50 40l4 7.500h-8z" fill="#e5c878"/></svg><b id="rotT"></b><span id="rotS"></span><button id="rotB"></button></div>
@@ -54,17 +56,18 @@ addEventListener('load', function () { setTimeout(function () { if (window.__eu)
 </script>
 <script src="js/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
-<script src="js/content.js?v=64"></script>
-<script src="js/glossary.js?v=64"></script>
-<script src="js/portraits.js?v=64"></script>
-<script src="js/logic.js?v=64"></script>
-<script src="js/play.js?v=64"></script>
-<script src="js/music.js?v=64"></script>
-<script src="js/voice.js?v=64"></script>
-<script src="js/audio.js?v=64"></script>
-<script src="js/people.js?v=64"></script>
-<script src="js/world.js?v=64"></script>
-<script src="js/intro.js?v=64"></script>
-<script src="js/game.js?v=64"></script>
+<script src="js/content.js?v=65"></script>
+<script src="js/glossary.js?v=65"></script>
+<script src="js/portraits.js?v=65"></script>
+<script src="js/logic.js?v=65"></script>
+<script src="js/play.js?v=65"></script>
+<script src="js/plus.js?v=65"></script>
+<script src="js/music.js?v=65"></script>
+<script src="js/voice.js?v=65"></script>
+<script src="js/audio.js?v=65"></script>
+<script src="js/people.js?v=65"></script>
+<script src="js/world.js?v=65"></script>
+<script src="js/intro.js?v=65"></script>
+<script src="js/game.js?v=65"></script>
 </body>
 </html>
