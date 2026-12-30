@@ -193,3 +193,4 @@ body.night #shade{display:block!important;opacity:1!important;position:fixed;ins
 @media(prefers-reduced-motion:reduce){#fade.alarm{animation:none;opacity:.4}}
 @media(max-height:480px){.evt .ev .row.end{position:sticky;bottom:-8px;z-index:2;margin-top:8px;padding:6px 0;background:linear-gradient(transparent,var(--paper) 30%)}}
 @media(max-height:480px){.evt .ev:has(.resx) .art.wide{display:none}.evt .ev:has(.resx) p{margin:6px 0}}
+#meters .m.off{opacity:.22;filter:grayscale(1)}#meters .m.lit{animation:mlit 1.1s ease-out 2}@keyframes mlit{0%{opacity:.22}45%{opacity:1;filter:brightness(1.7) drop-shadow(0 0 8px #e8c464)}100%{opacity:1}}@media(prefers-reduced-motion:reduce){#meters .m.lit{animation:none}}
