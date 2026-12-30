@@ -137,3 +137,9 @@ html,body{overscroll-behavior:none}.a2h{font-size:13.5px!important;opacity:.8!im
 @media(max-height:520px){.whos{gap:8px;margin-top:6px}.whos .pick>img{height:44vh}.whos .nm{margin-top:4px;gap:6px}.whos .nm img{width:32px;height:32px}}
 @media(max-width:720px) and (orientation:portrait){.whos{grid-template-columns:repeat(2,1fr)}.whos .pick>img{height:30vh}}
 @media(prefers-reduced-motion:reduce){.whos .pick>img{transition:none}}
+
+.maj{font-style:normal;margin-left:12px;padding:1px 10px;border-radius:3px;background:#c9a24a;color:#13203f;font-weight:700;animation:maj .5s ease-out}
+@keyframes maj{0%{transform:scale(1.5);opacity:0}100%{transform:none;opacity:1}}
+#slow{position:fixed;z-index:20;left:50%;top:max(84px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(14,30,66,.95);color:#fff;border:1px solid var(--gold);border-radius:6px;font-size:15px;max-width:94vw}
+@media (prefers-reduced-motion:reduce){.maj{animation:none}}
+@media (max-height:480px){[data-ui] #vote .vt{gap:3px;margin-top:5px}[data-ui] #vote .vt span{font-size:11px;padding:0 6px;line-height:18px}[data-ui] #vote .rule{margin-bottom:3px;padding-right:200px}[data-ui] #vote .vrow{margin:2px 0}[data-ui] #vote .vres{position:absolute;right:20px;top:9px;margin:0}[data-ui] #vote .vres b{font-size:20px}[data-ui] #vote .vres button{padding:6px 18px;min-height:40px}}
