@@ -180,3 +180,16 @@ body.night #shade{display:block!important;opacity:1!important;position:fixed;ins
 @media(max-height:480px){.card.end .art.wide{height:58px;margin-bottom:10px}}
 .evt .ev .art.wide[style*=sc_phone]{background-position:center 92%}.art.wide[style*=sc_win]{background-position:center 88%}.art.wide[style*=sc_lose]{background-position:center 70%}
 @media(max-height:480px){.evt .ev .art.wide[style*=sc_]{height:74px}}
+
+/* v67：路人的一句話、隔天的報紙、政治人物類型、數值說明、緊急事件 */
+#hud [data-tip]{cursor:pointer;pointer-events:auto!important;touch-action:manipulation}#meters .m[data-tip]{position:relative}#meters .m[data-tip]::after{content:"";position:absolute;inset:-9px -6px}#hud [data-tip]:hover{filter:brightness(1.18)}
+.folk{margin:10px 0 0;padding:9px 16px;border-left:3px solid var(--yes);background:var(--soft);font:500 16.5px/1.6 var(--serif)}.folk.n{border-color:var(--no)}.folk small{display:block;font:600 13px/1.5 inherit;color:var(--mut)}
+.paper{margin:14px 0;padding:12px 18px;background:#f4efe2;color:#2b2a26;border-top:3px double #2b2a26;border-bottom:3px double #2b2a26;font:600 17px/1.6 var(--serif)}.paper small{display:block;font-size:13px;color:#6d675a;letter-spacing:.06em}
+.typ{display:flex;gap:20px;align-items:center;margin:16px 0;padding:14px 20px;border:1px solid var(--gold);background:var(--soft);text-align:left}.typ>i{flex:none;width:112px;height:196px;border-radius:6px;background:#12224d center/cover;box-shadow:0 6px 20px rgba(4,9,24,.5)}.t_eco>i{background-image:url(../img/art/ty_eco.webp)}.t_pub>i{background-image:url(../img/art/ty_pub.webp)}.t_coop>i{background-image:url(../img/art/ty_coop.webp)}.t_bal>i{background-image:url(../img/art/ty_bal.webp)}.typ small{display:block;color:var(--gd);font-weight:600;font-size:13.5px}.typ b{display:block;font:700 25px/1.35 var(--serif);color:var(--head)}.typ p{margin:4px 0}.typ span{font-size:14.5px;color:var(--mut)}
+.qd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:6px 0;font-size:15px}.qd b{color:var(--gd)}.qd span:not(:last-child)::after{content:"→";margin-left:10px;color:var(--mut)}
+#fade.alarm{opacity:1;background:#7d1f1c;transition:none;animation:alarm .42s}@keyframes alarm{0%,100%{opacity:0}20%,70%{opacity:.75}45%{opacity:.2}}
+@media(max-width:560px){.typ{gap:14px;padding:12px 14px}.typ>i{width:80px;height:140px}.typ b{font-size:21px}}
+@media(max-height:480px){.folk{padding:6px 14px;font-size:15px}.typ>i{width:80px;height:140px}}
+@media(prefers-reduced-motion:reduce){#fade.alarm{animation:none;opacity:.4}}
+@media(max-height:480px){.evt .ev .row.end{position:sticky;bottom:-8px;z-index:2;margin-top:8px;padding:6px 0;background:linear-gradient(transparent,var(--paper) 30%)}}
+@media(max-height:480px){.evt .ev:has(.resx) .art.wide{display:none}.evt .ev:has(.resx) p{margin:6px 0}}
